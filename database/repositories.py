@@ -109,6 +109,27 @@ class IndicatorRepository:
         cursor = self.conn.execute(sql)
         return cursor.fetchone()['count']
 
+    def search(self, query: str) -> List[Dict[str, Any]]:
+        """Search indicators by value."""
+        sql = """
+        SELECT * FROM indicators
+        WHERE value LIKE ? OR description LIKE ?
+        ORDER BY created_at DESC
+        LIMIT 100
+        """
+        cursor = self.conn.execute(sql, (f"%{query}%", f"%{query}%"))
+        return [dict(row) for row in cursor.fetchall()]
+
+    def count_by_type(self) -> Dict[str, int]:
+        """Count indicators by type."""
+        sql = """
+        SELECT indicator_type, COUNT(*) as count
+        FROM indicators
+        GROUP BY indicator_type
+        """
+        cursor = self.conn.execute(sql)
+        return {row["indicator_type"]: row["count"] for row in cursor.fetchall()}
+
     def delete_by_id(self, indicator_id: str) -> int:
         """Delete indicator by ID."""
         sql = "DELETE FROM indicators WHERE id = ?"
@@ -177,6 +198,28 @@ class VulnerabilityRepository:
         cursor = self.conn.execute(sql)
         return cursor.fetchone()['count']
 
+    def search(self, query: str) -> List[Dict[str, Any]]:
+        """Search vulnerabilities by CVE, title or description."""
+        sql = """
+        SELECT * FROM vulnerabilities
+        WHERE cve_id LIKE ? OR title LIKE ? OR description LIKE ?
+        ORDER BY published_date DESC
+        LIMIT 100
+        """
+        cursor = self.conn.execute(sql, (f"%{query}%", f"%{query}%", f"%{query}%"))
+        return [dict(row) for row in cursor.fetchall()]
+
+    def list_by_severity(self, severity: str) -> List[Dict[str, Any]]:
+        """List vulnerabilities by severity."""
+        sql = """
+        SELECT * FROM vulnerabilities
+        WHERE severity = ?
+        ORDER BY published_date DESC
+        LIMIT 1000
+        """
+        cursor = self.conn.execute(sql, (severity,))
+        return [dict(row) for row in cursor.fetchall()]
+
 
 class ObservationRepository:
     """Repository for observation operations."""
@@ -228,6 +271,27 @@ class ObservationRepository:
         sql = "SELECT COUNT(*) as count FROM observations"
         cursor = self.conn.execute(sql)
         return cursor.fetchone()['count']
+
+    def search(self, query: str) -> List[Dict[str, Any]]:
+        """Search observations by description."""
+        sql = """
+        SELECT * FROM observations
+        WHERE description LIKE ?
+        ORDER BY timestamp DESC
+        LIMIT 100
+        """
+        cursor = self.conn.execute(sql, (f"%{query}%",))
+        return [dict(row) for row in cursor.fetchall()]
+
+    def list_since(self, since_timestamp: str) -> List[Dict[str, Any]]:
+        """List observations since timestamp."""
+        sql = """
+        SELECT * FROM observations
+        WHERE timestamp >= ?
+        ORDER BY timestamp DESC
+        """
+        cursor = self.conn.execute(sql, (since_timestamp,))
+        return [dict(row) for row in cursor.fetchall()]
 
 
 class ThreatRepository:
@@ -285,6 +349,69 @@ class ThreatRepository:
         cursor = self.conn.execute(sql)
         return cursor.fetchone()['count']
 
+    def search(self, query: str) -> List[Dict[str, Any]]:
+        """Search threats by name or description."""
+        sql = """
+        SELECT * FROM threats
+        WHERE threat_name LIKE ? OR description LIKE ?
+        ORDER BY created_at DESC
+        LIMIT 100
+        """
+        cursor = self.conn.execute(sql, (f"%{query}%", f"%{query}%"))
+        return [dict(row) for row in cursor.fetchall()]
+
+    def list_by_category(self, category: str) -> List[Dict[str, Any]]:
+        """List threats by category."""
+        sql = """
+        SELECT * FROM threats
+        WHERE threat_category = ?
+        ORDER BY created_at DESC
+        LIMIT 1000
+        """
+        cursor = self.conn.execute(sql, (category,))
+        return [dict(row) for row in cursor.fetchall()]
+
+    def list_by_severity(self, severity: str) -> List[Dict[str, Any]]:
+        """List threats by severity."""
+        sql = """
+        SELECT * FROM threats
+        WHERE severity = ?
+        ORDER BY created_at DESC
+        LIMIT 1000
+        """
+        cursor = self.conn.execute(sql, (severity,))
+        return [dict(row) for row in cursor.fetchall()]
+
+    def count_by_category(self) -> Dict[str, int]:
+        """Count threats by category."""
+        sql = """
+        SELECT threat_category, COUNT(*) as count
+        FROM threats
+        GROUP BY threat_category
+        """
+        cursor = self.conn.execute(sql)
+        return {row["threat_category"]: row["count"] for row in cursor.fetchall()}
+
+    def count_by_severity(self) -> Dict[str, int]:
+        """Count threats by severity."""
+        sql = """
+        SELECT severity, COUNT(*) as count
+        FROM threats
+        GROUP BY severity
+        """
+        cursor = self.conn.execute(sql)
+        return {row["severity"]: row["count"] for row in cursor.fetchall()}
+
+    def list_since(self, since_timestamp: str) -> List[Dict[str, Any]]:
+        """List threats since timestamp."""
+        sql = """
+        SELECT * FROM threats
+        WHERE created_at >= ?
+        ORDER BY created_at DESC
+        """
+        cursor = self.conn.execute(sql, (since_timestamp,))
+        return [dict(row) for row in cursor.fetchall()]
+
 
 class AlertRepository:
     """Repository for alert operations."""
@@ -340,6 +467,71 @@ class AlertRepository:
         cursor = self.conn.execute(sql)
         return cursor.fetchone()['count']
 
+    def list_by_status(self, status: str) -> List[Dict[str, Any]]:
+        """List alerts by status."""
+        sql = """
+        SELECT * FROM alerts
+        WHERE alert_status = ?
+        ORDER BY detection_time DESC
+        LIMIT 1000
+        """
+        cursor = self.conn.execute(sql, (status,))
+        return [dict(row) for row in cursor.fetchall()]
+
+    def list_by_severity(self, severity: str) -> List[Dict[str, Any]]:
+        """List alerts by severity."""
+        sql = """
+        SELECT * FROM alerts
+        WHERE severity = ?
+        ORDER BY detection_time DESC
+        LIMIT 1000
+        """
+        cursor = self.conn.execute(sql, (severity,))
+        return [dict(row) for row in cursor.fetchall()]
+
+    def list_recent(self, limit: int = 10) -> List[Dict[str, Any]]:
+        """List recent alerts."""
+        sql = """
+        SELECT * FROM alerts
+        ORDER BY detection_time DESC
+        LIMIT ?
+        """
+        cursor = self.conn.execute(sql, (limit,))
+        return [dict(row) for row in cursor.fetchall()]
+
+    def count_by_status(self) -> Dict[str, int]:
+        """Count alerts by status."""
+        sql = """
+        SELECT alert_status, COUNT(*) as count
+        FROM alerts
+        GROUP BY alert_status
+        """
+        cursor = self.conn.execute(sql)
+        return {row["alert_status"]: row["count"] for row in cursor.fetchall()}
+
+    def count_by_severity(self) -> Dict[str, int]:
+        """Count alerts by severity."""
+        sql = """
+        SELECT severity, COUNT(*) as count
+        FROM alerts
+        GROUP BY severity
+        """
+        cursor = self.conn.execute(sql)
+        return {row["severity"]: row["count"] for row in cursor.fetchall()}
+
+    def update_status(self, alert_id: str, new_status: str) -> bool:
+        """Update alert status."""
+        sql = """
+        UPDATE alerts
+        SET alert_status = ?, updated_at = ?
+        WHERE id = ?
+        """
+        try:
+            self.conn.execute(sql, (new_status, datetime.utcnow().isoformat(), alert_id))
+            return True
+        except Exception:
+            return False
+
 
 class IncidentRepository:
     """Repository for incident operations."""
@@ -393,6 +585,33 @@ class IncidentRepository:
         cursor = self.conn.execute(sql)
         return cursor.fetchone()['count']
 
+    def list_investigations(self, limit: int = 100) -> List[Dict[str, Any]]:
+        """List incidents (aliased as investigations for dashboard)."""
+        sql = """
+        SELECT * FROM incidents
+        ORDER BY start_time DESC
+        LIMIT ?
+        """
+        cursor = self.conn.execute(sql, (limit,))
+        return [dict(row) for row in cursor.fetchall()]
+
+    def count_by_status(self) -> Dict[str, int]:
+        """Count incidents by status."""
+        sql = """
+        SELECT status, COUNT(*) as count
+        FROM incidents
+        GROUP BY status
+        """
+        cursor = self.conn.execute(sql)
+        return {row["status"]: row["count"] for row in cursor.fetchall()}
+
+    def count(self) -> int:
+        """Count total incidents."""
+        sql = "SELECT COUNT(*) as count FROM incidents"
+        cursor = self.conn.execute(sql)
+        result = cursor.fetchone()
+        return result["count"] if result else 0
+
 
 class AssetRepository:
     """Repository for asset operations."""
@@ -444,3 +663,14 @@ class AssetRepository:
         sql = "SELECT COUNT(*) as count FROM assets"
         cursor = self.conn.execute(sql)
         return cursor.fetchone()['count']
+
+    def search(self, query: str) -> List[Dict[str, Any]]:
+        """Search assets by name."""
+        sql = """
+        SELECT * FROM assets
+        WHERE asset_name LIKE ? OR description LIKE ?
+        ORDER BY asset_name
+        LIMIT 100
+        """
+        cursor = self.conn.execute(sql, (f"%{query}%", f"%{query}%"))
+        return [dict(row) for row in cursor.fetchall()]

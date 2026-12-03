@@ -367,6 +367,20 @@ class InvestigationRepository:
         cursor = self.conn.execute(sql, params)
         return cursor.fetchone()["count"]
 
+    def count(self) -> int:
+        """Count total investigations (alias for count_investigations)."""
+        return self.count_investigations()
+
+    def count_by_status(self) -> Dict[str, int]:
+        """Count investigations by status."""
+        sql = """
+        SELECT investigation_status, COUNT(*) as count
+        FROM investigations
+        GROUP BY investigation_status
+        """
+        cursor = self.conn.execute(sql)
+        return {row["investigation_status"]: row["count"] for row in cursor.fetchall()}
+
 
 class InvestigationEvidenceRepository:
     """Repository for investigation evidence tracking."""
@@ -604,3 +618,13 @@ class MitreMappingRepository:
 
         cursor = self.conn.execute(sql, params)
         return cursor.fetchone()["count"]
+
+    def list_mappings(self, limit: int = 100) -> List[Dict[str, Any]]:
+        """List all MITRE mappings."""
+        sql = """
+        SELECT * FROM mitre_mappings
+        ORDER BY mapped_at DESC
+        LIMIT ?
+        """
+        cursor = self.conn.execute(sql, (limit,))
+        return [dict(row) for row in cursor.fetchall()]

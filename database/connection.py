@@ -44,8 +44,9 @@ class DatabaseConnection:
         Create a new SQLite connection.
 
         Enables foreign key constraints and sets sensible defaults.
+        Uses check_same_thread=False to support Streamlit's multi-threaded model.
         """
-        conn = sqlite3.connect(str(self.database_path))
+        conn = sqlite3.connect(str(self.database_path), check_same_thread=False)
         # Enable foreign key enforcement
         conn.execute("PRAGMA foreign_keys = ON")
         # Set row factory for dict-like access
