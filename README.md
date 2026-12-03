@@ -85,11 +85,11 @@ cybersecurity-awareness-threat-dashboard/
 |-------|-------|--------|
 | **Phase 0** | Foundation & Environment | ✅ Complete |
 | **Phase 1** | Data Models & Synthetic Datasets | ✅ Complete |
-| **Phase 2** | Intelligence Processing | ⏳ Planned |
-| **Phase 3** | Risk Assessment Engine | ⏳ Planned |
-| **Phase 4** | Security Awareness | ⏳ Planned |
-| **Phase 5** | Executive Reporting | ⏳ Planned |
-| **Phase 6** | Authentication & Access Control | ⏳ Planned |
+| **Phase 2** | Intelligence Processing | ✅ Complete |
+| **Phase 3** | Database and Persistence | ✅ Complete |
+| **Phase 4** | Risk Assessment Engine | ⏳ Planned |
+| **Phase 5** | Security Awareness | ⏳ Planned |
+| **Phase 6** | Executive Reporting | ⏳ Planned |
 | **Phase 7** | Production Deployment | ⏳ Planned |
 
 ## Phase 1: Data Models & Synthetic Datasets
@@ -411,6 +411,153 @@ The following are not implemented in Phase 2 (later phases):
 - ✅ **Modular:** Each component is independently testable
 - ✅ **Reproducible:** Identical input produces identical output
 - ✅ **Transparent:** Clear error messages and logging
+
+
+## Phase 3: Database and Persistence Layer
+
+### Overview
+
+Phase 3 implements a SQLite-based persistence layer that:
+- Manages SQLite database connections with transaction support
+- Defines relational schema for all 7 entity types (Indicators, Vulnerabilities, Observations, Threats, Alerts, Incidents, Assets)
+- Provides repository pattern for parameterized CRUD operations
+- Integrates Phase 2 ingestion pipeline with database persistence
+- Enforces data integrity constraints and duplicate handling
+- Preserves provenance and source tracking
+
+### Database Architecture
+
+**Location:** `database/threat_intelligence.db` (auto-created in `DATABASE_DIR`)
+
+**Schema:** 7 relational tables with foreign keys, unique constraints, and indexes
+
+```
+indicators (id PK, indicator_type, value, source, confidence, tags, provenance, ...)
+vulnerabilities (id PK, cve_id UNIQUE, cvss_score, severity, provenance, ...)
+observations (id PK, timestamp, observation_type, related_indicator_ids, provenance, ...)
+threats (id PK, threat_name, threat_category, severity, mitre_mappings, provenance, ...)
+alerts (id PK, alert_title, severity, related_observation_ids, provenance, ...)
+incidents (id PK, incident_title, status, severity, related_alerts, provenance, ...)
+assets (id PK, asset_name, asset_type, criticality, tags, provenance, ...)
+```
+
+### Module Structure
+
+```
+database/
+├── __init__.py          # Module exports
+├── connection.py        # DatabaseConnection class, context managers
+├── schema.py            # initialize_database(), table creation functions
+├── repositories.py      # 7 Repository classes (Indicator, Vulnerability, etc.)
+└── persistence.py       # PersistenceManager bridging ingestion → database
+```
+
+### Key Features
+
+#### Connection Management
+- Singleton pattern with context managers
+- Foreign key constraint enforcement (`PRAGMA foreign_keys = ON`)
+- Transaction support with automatic rollback on error
+- Automatic resource cleanup
+
+#### Schema Design
+- Primary keys on all entity IDs
+- Unique constraints on (value, indicator_type) for indicators; cve_id for vulnerabilities
+- Foreign keys where applicable
+- 14 indexes on common query columns (type, status, created_at, source)
+- Provenance stored as JSON in TEXT columns
+- Tags and lists stored as JSON
+
+#### Repository Pattern
+7 repository classes providing:
+- `insert(model)` - Parameterized INSERT with duplicate handling (INSERT OR IGNORE)
+- `get_by_id(id)` - Retrieve by primary key
+- `list_all(limit)` - List records with pagination
+- `count()` - Total record count
+- All queries use parameterized SQL (?) to prevent injection
+
+#### Persistence Manager
+Integrates Phase 2 ingestion with database:
+- `ingest_and_persist_indicators()` - Load and persist indicators
+- `ingest_and_persist_vulnerabilities()` - Load and persist vulnerabilities
+- `ingest_and_persist_all()` - Load all entity types
+- `get_summary()` - Database statistics
+- Transaction-scoped: rolls back on ParsingError, retains valid data
+
+### Usage
+
+```python
+from database import get_connection, initialize_database
+from database.persistence import PersistenceManager
+
+# Initialize database
+conn = get_connection()
+initialize_database(conn)
+
+# Persist ingested data
+manager = PersistenceManager(conn)
+all_results = manager.ingest_and_persist_all()
+for entity_type, result in all_results.items():
+    print(f"{entity_type}: {result.accepted_records} records persisted")
+
+# Query data
+from database.repositories import IndicatorRepository
+repo = IndicatorRepository(conn)
+count = repo.count()
+print(f"Total indicators: {count}")
+```
+
+### Testing
+
+24 comprehensive database tests covering:
+- Connection lifecycle and transaction handling
+- Schema creation and indexes
+- Repository CRUD operations
+- Parameterized query safety (no SQL injection)
+- Constraint enforcement (UNIQUE, NOT NULL)
+- Persistence integration with Phase 2 ingestion
+- Duplicate ingestion handling
+- Duplicate prevention
+
+**Run tests:**
+```bash
+pytest tests/test_database.py -v
+```
+
+Expected: 24/24 tests passing
+
+### Duplicate Handling
+
+Duplicate prevention uses `INSERT OR IGNORE` with UNIQUE constraints:
+- **Indicators:** `UNIQUE(value, indicator_type)` prevents duplicate IOCs
+- **Vulnerabilities:** `UNIQUE(cve_id)` prevents duplicate CVEs
+- **Other entities:** Duplicates by ID are ignored
+
+Re-ingesting the same dataset multiple times is safe and idempotent.
+
+### Design Decisions
+
+| Decision | Rationale |
+|----------|-----------|
+| SQLite over ORM | Lightweight, no dependencies, full control over queries |
+| Repository pattern | Testable, mockable, consistent CRUD interface |
+| INSERT OR IGNORE | Safe duplicate handling without application logic |
+| Parameterized SQL | Prevents SQL injection, standard best practice |
+| JSON for provenance | Flexible schema, preserves all metadata |
+| Transaction scoping | Rolls back failed batches, retains valid data |
+| Singleton connection | Resource efficiency, centralized lifecycle |
+
+### Limitations (By Design)
+
+Not implemented in Phase 3 (later phases):
+- Risk scoring and correlation
+- MITRE ATT&CK mapping
+- Dashboard integration
+- Query optimization and reporting
+- Multi-user access control
+- Database migrations
+- Backup/recovery
+- Scheduled jobs
 
 
 ## Setup Instructions
