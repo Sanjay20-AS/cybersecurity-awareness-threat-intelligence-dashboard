@@ -88,7 +88,7 @@ cybersecurity-awareness-threat-dashboard/
 | **Phase 2** | Intelligence Processing | ✅ Complete |
 | **Phase 3** | Database and Persistence | ✅ Complete |
 | **Phase 4** | Threat Intelligence & Risk Analysis | ✅ Complete |
-| **Phase 5** | Security Awareness | ⏳ Planned |
+| **Phase 5** | Correlation, Detection & SOC Investigation | ✅ Complete |
 | **Phase 6** | Executive Reporting | ⏳ Planned |
 | **Phase 7** | Production Deployment | ⏳ Planned |
 
@@ -828,6 +828,382 @@ Not implemented in Phase 4 (later phases):
 - Alert tuning and automation
 - Risk trending and forecasting
 - Recommendation engine
+
+
+## Phase 5: Correlation, Detection & SOC Investigation Engine
+
+### Overview
+
+Phase 5 implements a complete Security Operations Center (SOC) workflow engine that enables analysts to investigate security alerts, correlate threat indicators and observations, generate detection-based alerts, and map findings to MITRE ATT&CK techniques. All analysis is deterministic, explainable, and requires analyst confirmation at key decision points.
+
+**Key Design Principle:** The SOC engine preserves analyst control - alerts do not automatically become incidents, correlations are suggestions, and MITRE mappings require analyst review.
+
+### Architecture
+
+The SOC engine is organized into focused modules under `soc/`:
+
+```
+soc/
+├── __init__.py              # Package exports
+├── correlation.py           # Correlation engine (shared indicators, assets, time proximity, threat links, vulnerability exposure)
+├── detection.py             # Detection engine with 4 standard rules
+├── alert_manager.py         # Alert generation with duplicate prevention
+├── investigation.py         # Investigation workflow and incident creation
+├── mitre_mapper.py          # Evidence-based MITRE ATT&CK mapping
+└── [Database Integration]   # Persistence via database repositories
+```
+
+Each module handles a specific responsibility and is independently testable.
+
+### 1. Correlation Engine
+
+**CorrelationEngine** identifies relationships between security entities (observations, indicators, assets, threats, vulnerabilities).
+
+#### Correlation Signals
+
+Six correlation signal types identify patterns:
+
+| Signal | Description | Example |
+|--------|-------------|---------|
+| SHARED_INDICATOR | Multiple observations match same IOC | IP 192.0.2.1 appears in 3 events |
+| SHARED_ASSET | Multiple observations on same asset | Server X targeted in 2 hours |
+| TIME_PROXIMITY | Observations within time window | Events within 60 minutes |
+| THREAT_LINK | Threat references multiple indicators | APT campaign uses 5 known domains |
+| VULNERABILITY_EXPOSURE | Vulnerable asset exposed to threat | Server with CVE-2024-1234 in threat intel |
+| REPEATED_ACTIVITY | Activity pattern repeats over time | Failed login attempts every hour |
+
+#### Usage Example
+
+```python
+from soc.correlation import CorrelationEngine
+
+engine = CorrelationEngine(time_window_hours=24)
+
+# Correlate observations by shared indicator
+results = engine.correlate_by_shared_indicator(observations)
+
+# Correlate observations on same asset
+results = engine.correlate_by_shared_asset(observations)
+
+# Correlate observations within time window
+results = engine.correlate_by_time_proximity(observations, time_window_minutes=60)
+
+# Correlate threat with related indicators
+result = engine.correlate_threat_to_indicators(threat, indicators)
+
+# Correlate vulnerable assets to threat
+result = engine.correlate_vulnerability_to_assets(threat, vulnerabilities, assets)
+```
+
+Each result includes:
+- Correlation ID and signal type
+- Source record IDs
+- Confidence score (0.5-0.8)
+- Supporting evidence
+- Entity relationships
+- Duplicate prevention via correlation signature caching
+
+### 2. Detection Engine
+
+**DetectionEngine** applies deterministic rules to identify suspicious patterns.
+
+#### Standard Rules
+
+Four production-ready detection rules:
+
+| Rule | Description | Severity | Confidence |
+|------|-------------|----------|-----------|
+| RULE-001 | Known Malicious Indicator Observed | HIGH | 0.8 |
+| RULE-002 | Repeated Activity Pattern | MEDIUM | 0.6 |
+| RULE-003 | Credential Access Attempt | HIGH | 0.7 |
+| RULE-004 | Phishing Infrastructure Detected | HIGH | 0.75 |
+
+#### Detection Logic
+
+Rules use pattern matching on:
+- Observation descriptions (case-insensitive keyword matching)
+- Indicator attributes (type, value, severity, confidence)
+- Temporal patterns (frequency, time windows)
+- Credential indicators (usernames, passwords, session tokens)
+- Phishing indicators (URL typosquatting domains, suspicious emails, attachments)
+
+#### Usage Example
+
+```python
+from soc.detection import DetectionEngine
+
+engine = DetectionEngine()
+
+# Apply all standard rules
+detections = engine.apply_all_rules(observations, indicators)
+
+for detection in detections:
+    print(f"Rule: {detection.rule_name}")
+    print(f"Severity: {detection.severity}")
+    print(f"Confidence: {detection.confidence}")
+    print(f"Evidence: {detection.supporting_evidence}")
+```
+
+Each detection result includes:
+- Rule ID and name
+- Matched record IDs
+- Severity and confidence
+- Rationale and evidence
+- Detection timestamp
+
+### 3. Alert Manager
+
+**AlertManager** generates alerts from detections with duplicate prevention and severity filtering.
+
+#### Features
+
+- **Severity Filtering:** Configurable minimum severity (default: MEDIUM)
+- **Confidence Floor:** Minimum confidence threshold (default: 0.5)
+- **Duplicate Prevention:** Prevents re-alerting same rule+records within time window (default: 1 hour)
+- **Status Transitions:** Tracks alert lifecycle (NEW → ACKNOWLEDGED → INVESTIGATING → DISMISSED/RESOLVED)
+- **Analyst Assignment:** Assign alerts to SOC analysts
+
+#### Usage Example
+
+```python
+from soc.alert_manager import AlertManager, AlertGenerationConfig
+
+config = AlertGenerationConfig(
+    min_severity="HIGH",
+    min_confidence=0.7,
+    duplicate_window_hours=1
+)
+
+manager = AlertManager(config)
+
+# Create alert from detection
+alert = manager.create_alert_from_detection(detection)
+
+# Update alert status
+manager.update_alert_status(alert["id"], AlertStatus.INVESTIGATING)
+
+# Assign to analyst
+manager.assign_alert(alert["id"], "analyst@org")
+
+# Count by status
+counts = manager.count_alerts_by_status()
+```
+
+### 4. Investigation Manager
+
+**InvestigationManager** implements the SOC workflow for incident investigation.
+
+#### Investigation Workflow
+
+1. **Create Investigation** from one or more alerts (analyst decision)
+2. **Add Evidence** - observations, indicators, assets correlated with incident
+3. **Record Analyst Notes** - timestamped investigation findings
+4. **Update Status** - track investigation progress (OPEN → INVESTIGATING → CONTAINED → REMEDIATED → CLOSED)
+5. **Close Investigation** - final disposition with timestamp
+
+#### Usage Example
+
+```python
+from soc.investigation import InvestigationManager, InvestigationContext
+from schemas.enums import IncidentStatus
+
+manager = InvestigationManager()
+
+# Create investigation from alert(s)
+investigation = manager.create_investigation_from_alerts(
+    alert_ids=["ALERT-001", "ALERT-002"],
+    incident_title="Suspected APT Campaign",
+    created_by="analyst@org"
+)
+
+# Add evidence
+manager.add_evidence_to_investigation(
+    investigation.investigation_id,
+    entity_type="INDICATOR",
+    entity_id="ind-001",
+    entity_description="malicious.invalid domain",
+    confidence=0.8
+)
+
+# Record findings
+manager.add_analyst_notes(
+    investigation.investigation_id,
+    analyst_name="analyst@org",
+    note_text="Confirmed C2 communication with malicious.invalid"
+)
+
+# Update status
+manager.update_investigation_status(
+    investigation.investigation_id,
+    IncidentStatus.INVESTIGATING
+)
+
+# Close investigation
+manager.close_investigation(investigation.investigation_id)
+```
+
+#### Investigation Context
+
+Each investigation tracks:
+- Incident ID and title
+- Status (OPEN, INVESTIGATING, CONTAINED, REMEDIATED, CLOSED)
+- Severity level
+- Alert IDs that triggered investigation
+- Evidence list (observations, indicators, assets)
+- Analyst notes with timestamps
+- Investigation timings
+
+### 5. MITRE ATT&CK Mapper
+
+**MitreMapper** provides evidence-based mapping of investigation findings to MITRE ATT&CK techniques.
+
+#### Design Features
+
+- **Local Reference Data:** 12 techniques hardcoded, no external API calls
+- **Evidence-Based:** Only maps when evidence pattern matches technique
+- **Three Mappers:** Phishing (T1566*), Credential Access (T1110/T1056/T1555), Discovery (T1087)
+- **Analyst Review Required:** All mappings marked AUTOMATED_SUGGESTION until analyst confirms
+- **No Automatic Confirmation:** Mapping status transitions only on analyst feedback
+
+#### Supported Mappings
+
+**Phishing (T1566):**
+- T1566.001 (Phishing: Spearphishing Attachment)
+- T1566.002 (Phishing: Spearphishing Link)
+- T1566.003 (Phishing: Spearphishing via Service)
+
+**Credential Access (T1110, T1056, T1555):**
+- T1110.001 (Brute Force: Password Guessing)
+- T1056.001 (Input Capture: Keylogging)
+- T1555.001 (Credentials from Password Stores: Keychain)
+
+**Discovery (T1087):**
+- T1087.001 (Account Discovery: Local Account)
+- T1087.002 (Account Discovery: Domain Account)
+- T1087.003 (Account Discovery: Email Account)
+
+#### Usage Example
+
+```python
+from soc.mitre_mapper import MitreMapper, MappingStatus
+
+mapper = MitreMapper()
+
+# Map phishing evidence
+mappings = mapper.map_phishing_evidence(investigation_id, evidence_list)
+
+# Map credential access evidence
+mappings = mapper.map_credential_access_evidence(investigation_id, evidence_list)
+
+# Map discovery evidence
+mappings = mapper.map_discovery_evidence(investigation_id, evidence_list)
+
+# Review mapping (analyst confirms or rejects)
+mapper.review_mapping(
+    mapping_id="MAP-001",
+    analyst_name="analyst@org",
+    status=MappingStatus.CONFIRMED,
+    notes="Confirmed spearphishing attack via email attachment"
+)
+```
+
+#### Mapping Status Lifecycle
+
+```
+AUTOMATED_SUGGESTION
+  ↓ (Analyst reviews evidence)
+ANALYST_REVIEWED
+  ↓ (Analyst confirms or rejects)
+CONFIRMED / REJECTED
+```
+
+### 6. Database Persistence
+
+Phase 5 extends the database schema with SOC-specific tables:
+
+#### New Tables
+
+| Table | Purpose | Records |
+|-------|---------|---------|
+| `correlations` | Correlation results | Signal type, source records, confidence |
+| `detections` | Detection engine output | Rule matches, evidence, severity |
+| `investigations` | Investigation workflows | Incident details, status, timeline |
+| `investigation_evidence` | Evidence tracked in investigations | Entity references, confidence, notes |
+| `analyst_notes` | Investigation documentation | Timestamped analyst findings |
+| `mitre_mappings` | MITRE ATT&CK mappings | Techniques, status, analyst reviews |
+
+#### Repository Pattern
+
+Dedicated repositories handle persistence:
+
+```python
+from database import (
+    CorrelationRepository,
+    DetectionRepository,
+    InvestigationRepository,
+    InvestigationEvidenceRepository,
+    AnalystNoteRepository,
+    MitreMappingRepository
+)
+
+corr_repo = CorrelationRepository(conn)
+corr_repo.insert_correlation(correlation_result)
+correlations = corr_repo.get_correlations_by_signal_type("SHARED_INDICATOR")
+
+det_repo = DetectionRepository(conn)
+det_repo.insert_detection(detection_result)
+detections = det_repo.get_detections_by_severity("HIGH")
+
+inv_repo = InvestigationRepository(conn)
+inv_repo.insert_investigation(investigation)
+inv_repo.update_investigation_status(inv_id, "INVESTIGATING")
+```
+
+### 7. Test Coverage
+
+30 comprehensive tests covering:
+
+| Category | Tests | Coverage |
+|----------|-------|----------|
+| Correlation | 7 | Shared indicators/assets, time proximity, threat links, duplicate prevention |
+| Detection | 5 | All 4 rules + orchestration |
+| Alerts | 5 | Generation, filtering, deduplication, status, assignment |
+| Investigations | 5 | Creation, evidence, notes, status, closure |
+| MITRE Mapping | 5 | Phishing, credential, discovery, insufficient evidence, review |
+| Regression | 3 | No external network, analyst control preserved, IOC ≠ malicious |
+
+**Run tests:**
+```bash
+pytest tests/test_soc.py -v
+```
+
+Expected: 30/30 tests passing
+
+### Design Decisions
+
+| Decision | Rationale |
+|----------|-----------|
+| Modular SOC package (not intelligence/) | Separation of investigation workflow (Phase 5) from threat analysis (Phase 4) |
+| Reuse Alert/Incident enums | Consistent status tracking across Phase 4 and 5 |
+| Deterministic rules only | Transparent, explainable logic without ML black boxes |
+| Duplicate prevention via signatures | Reduces alert noise while preserving investigation separation |
+| Analyst control preserved | Alerts ≠ incidents; mappings require review; no auto-confirmation |
+| Local MITRE reference data | No external API calls; techniques hardcoded for reliability |
+| Evidence-based mapping only | Prevents spurious technique associations |
+| Investigation status workflow | Tracks containment and remediation progression |
+
+### Limitations (By Design)
+
+Not implemented in Phase 5:
+- Automated incident confirmation
+- Machine learning pattern detection
+- External MITRE ATT&CK API
+- Real-time alerting or notifications
+- Threat hunting queries
+- Playbook automation
+- Cross-organization information sharing
+- Performance metrics or dashboards
+- User role-based access control
 
 
 ## Setup Instructions
