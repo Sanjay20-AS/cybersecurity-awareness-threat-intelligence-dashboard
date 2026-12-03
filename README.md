@@ -87,7 +87,7 @@ cybersecurity-awareness-threat-dashboard/
 | **Phase 1** | Data Models & Synthetic Datasets | ✅ Complete |
 | **Phase 2** | Intelligence Processing | ✅ Complete |
 | **Phase 3** | Database and Persistence | ✅ Complete |
-| **Phase 4** | Risk Assessment Engine | ⏳ Planned |
+| **Phase 4** | Threat Intelligence & Risk Analysis | ✅ Complete |
 | **Phase 5** | Security Awareness | ⏳ Planned |
 | **Phase 6** | Executive Reporting | ⏳ Planned |
 | **Phase 7** | Production Deployment | ⏳ Planned |
@@ -558,6 +558,276 @@ Not implemented in Phase 3 (later phases):
 - Database migrations
 - Backup/recovery
 - Scheduled jobs
+
+
+## Phase 4: Threat Intelligence & Risk Analysis Engine
+
+### Overview
+
+Phase 4 implements a modular threat intelligence analysis engine that:
+- Classifies indicators into threat categories based on evidence
+- Assesses severity levels independent from confidence scores
+- Calculates organizational risk using an educational formula
+- Analyzes vulnerabilities separately from IOC indicators
+- Persists assessments with full history and provenance
+- Supports provisional assessments when data is incomplete
+- Makes no external network requests or DNS lookups
+
+The analysis engine reuses Phase 1-3 data models, database schema, and ingestion pipeline while adding explainable threat assessment logic.
+
+### Module Structure
+
+```
+intelligence/
+├── __init__.py               # Module exports
+├── results.py                # Result data classes with serialization
+├── classifier.py             # Threat classification engine
+├── severity.py               # Severity assessment module
+├── risk_engine.py            # Risk scoring (R = 0.30S + 0.25C + 0.25E + 0.20A)
+└── vulnerability_analysis.py # CVE and vulnerability analysis
+
+database/
+├── assessment_repository.py   # Persistence for assessment results
+└── schema.py                 # Added assessments table
+```
+
+### 1. Threat Classification
+
+**ThreatClassifier** categorizes indicators into one or more threat categories:
+
+- PHISHING
+- MALWARE
+- RANSOMWARE
+- CREDENTIAL_THREATS
+- WEB_THREATS
+- NETWORK_THREATS
+- VULNERABILITY_EXPOSURE
+- SOCIAL_ENGINEERING
+- DATA_EXPOSURE
+- ACCOUNT_SECURITY
+
+**Classification Logic:**
+- Pattern matching against evidence text and observation descriptions
+- Type-based heuristics (domains = phishing vectors, IPs = network threats, etc.)
+- Confidence calculation based on evidence count
+- Supports "INSUFFICIENT_EVIDENCE" outcome when evidence is weak
+- Never assumes an indicator is malicious solely based on existence
+
+```python
+classifier = ThreatClassifier()
+result = classifier.classify(
+    indicator_id="ind-001",
+    indicator_type=IndicatorType.DOMAIN,
+    indicator_value="suspicious.example.com",
+    evidence_text="Phishing attack targeting credential harvesting"
+)
+# Returns: ClassificationResult with categories, confidence, rationale
+```
+
+### 2. Severity Assessment
+
+**SeverityAssessment** evaluates severity independent from confidence:
+
+- Maps CVSS scores (0.0-10.0) to severity levels
+- Provides category-based default severity assessment
+- Confidence measurement (0.0-1.0) is separate from severity
+- Returns provisional assessments when data is missing
+- Clear distinction: Severity (what harm could it do?) vs. Confidence (how certain are we?)
+
+```python
+assessor = SeverityAssessment()
+
+# CVSS-based
+result = assessor.assess_from_cvss(
+    indicator_id="cve-001",
+    cvss_score=9.5
+)
+# CVSS 9.5 → CRITICAL severity (90-100 score)
+
+# Category-based
+result = assessor.assess_from_category(
+    indicator_id="ind-001",
+    threat_category=ThreatCategory.RANSOMWARE,
+    evidence_count=5
+)
+# RANSOMWARE → CRITICAL (default), confidence increases with evidence
+```
+
+### 3. Risk Scoring Formula
+
+**RiskScorer** implements an educational risk formula:
+
+```
+R = 0.30S + 0.25C + 0.25E + 0.20A
+
+Where:
+- S = Severity score (0-100)
+- C = Confidence score (0-100)
+- E = Organizational exposure (0-100)
+- A = Asset criticality (0-100)
+- R = Overall risk score (0-100)
+```
+
+**Key Properties:**
+- Formula is educational, not an industry standard or attack probability
+- Handles missing factors (exposure, asset criticality) with reweighting
+- Marks assessments as "provisional" when factors are missing
+- Clearly documents missing data
+- Risk levels: INFORMATIONAL, LOW, MEDIUM, HIGH, CRITICAL
+
+```python
+scorer = RiskScorer()
+
+# Complete assessment
+result = scorer.calculate_risk(
+    entity_id="ind-001",
+    severity_score=75.0,
+    confidence_score=80.0,
+    exposure_score=50.0,
+    asset_criticality_score=100.0
+)
+# Risk = 0.30*75 + 0.25*80 + 0.25*50 + 0.20*100 = 75.0 (HIGH)
+
+# Missing exposure
+result = scorer.calculate_risk(
+    entity_id="ind-002",
+    severity_score=50.0,
+    confidence_score=60.0,
+    exposure_score=None,  # Not available
+    asset_criticality_score=80.0
+)
+# Reweighted calculation, marked as provisional
+```
+
+### 4. Vulnerability Analysis
+
+**VulnerabilityAnalyzer** analyzes CVE records separately from IOC indicators:
+
+- Interprets CVSS scores to exploitability and severity
+- Correlates vulnerabilities to affected assets
+- Identifies missing data (CVSS, affected products)
+- Marks assessments as provisional when data is incomplete
+- Never claims vulnerability is exploitable based solely on CVE existence
+
+```python
+analyzer = VulnerabilityAnalyzer()
+
+result = analyzer.analyze(
+    vulnerability_id="vuln-001",
+    cve_id="SYNTH-CVE-0001",
+    title="Critical RCE",
+    cvss_score=9.8,
+    severity=SeverityLevel.CRITICAL,
+    affected_product="WebServer v1.0",
+    affected_asset_ids=["asset-001", "asset-002"]
+)
+# Returns: VulnerabilityAssessmentResult with exploitability, affected assets
+```
+
+### 5. Assessment Results
+
+All assessment types return structured result objects:
+
+**ClassificationResult** - Threat categories with confidence and evidence
+**SeverityResult** - Severity level, score, and assessment rules applied
+**RiskAssessment** - Risk score with component breakdown and missing factors
+**VulnerabilityAssessmentResult** - Exploitability, severity, affected assets
+
+All results include:
+- Unique assessment ID and timestamp
+- Full rationale and supporting evidence
+- Provenance and source tracking
+- Assessment status (PROVISIONAL, COMPLETE, etc.)
+- Serialization to JSON for database/API use
+
+### 6. Assessment Persistence
+
+**AssessmentRepository** persists assessments to SQLite:
+
+New table: `assessments` with 20+ columns storing:
+- Assessment type (RISK, CLASSIFICATION, SEVERITY, VULNERABILITY_ANALYSIS)
+- Entity references (ID, type, description)
+- All scoring factors (severity, confidence, exposure, criticality)
+- Results (risk score, risk level, classifications, etc.)
+- Rationale and supporting evidence
+- Assessment status and timestamps
+- Complete assessment history with UNIQUE constraint on (entity, type, timestamp)
+
+Indexes on entity, risk level, and assessment timestamp for efficient queries.
+
+```python
+repo = AssessmentRepository(conn)
+
+# Persist results
+repo.insert_risk_assessment(risk_assessment)
+repo.insert_classification(classification_result)
+
+# Query history
+assessments = repo.get_assessments_by_entity("INDICATOR", "ind-001")
+latest = repo.get_latest_assessment("INDICATOR", "ind-001", "RISK")
+
+# Analytics
+counts = repo.count_by_risk_level()  # {CRITICAL: 5, HIGH: 12, ...}
+```
+
+### 7. Edge Cases and Missing Data
+
+**Provisional Assessments:**
+- Classification with no evidence returns INSUFFICIENT_EVIDENCE flag
+- Severity without CVSS or category returns provisional with LOW confidence
+- Risk with missing exposure/criticality factors clearly documents missing_factors list
+- Vulnerability without CVSS returns UNKNOWN exploitability
+
+**Normalization:**
+- Risk input values > 100 clamped to 100
+- Risk input values < 0 clamped to 0
+- Empty classifications list handled gracefully
+- Null observations/evidence handled without error
+
+### 8. Testing
+
+31 comprehensive tests covering:
+- Threat classification with evidence and without
+- Severity assessment from CVSS and categories
+- Risk scoring with complete and partial factors
+- Vulnerability analysis with missing data
+- Assessment persistence and history
+- Provisional assessment behavior
+- Edge cases and boundary values
+- Regression tests for Phases 0-3
+- No external network operations
+
+**Run tests:**
+```bash
+pytest tests/test_intelligence.py -v
+```
+
+Expected: 31/31 tests passing
+
+### Design Decisions
+
+| Decision | Rationale |
+|----------|-----------|
+| Separate severity from confidence | Orthogonal concepts: severity is harm potential, confidence is certainty |
+| Educational risk formula | Transparent scoring for learning, not industry standard |
+| Provisional assessments on missing data | Better than fabricating scores; clearly marks incomplete analysis |
+| Vulnerabilities separate from IOCs | Different analysis paths: CVE exploitability vs. indicator reputation |
+| No external network operations | Local-only: no DNS, URLs, API calls, vulnerability feeds |
+| Classification as multi-category | Indicators can represent multiple threat types simultaneously |
+| Pattern matching + type heuristics | Evidence-based classification without false assumptions |
+| Assessment history with timestamps | Audit trail of changing risk assessments over time |
+
+### Limitations (By Design)
+
+Not implemented in Phase 4 (later phases):
+- MITRE ATT&CK technique mapping (Phase 5+)
+- Threat correlation and enrichment
+- Machine learning or statistical models
+- External threat feeds or APIs
+- Dashboard visualization
+- Alert tuning and automation
+- Risk trending and forecasting
+- Recommendation engine
 
 
 ## Setup Instructions

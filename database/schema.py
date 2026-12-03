@@ -25,6 +25,7 @@ def initialize_database(conn: DatabaseConnection) -> None:
         _create_alerts_table(conn)
         _create_incidents_table(conn)
         _create_assets_table(conn)
+        _create_assessments_table(conn)
 
         # Create indexes for common queries
         _create_indexes(conn)
@@ -212,7 +213,49 @@ def _create_indexes(conn: DatabaseConnection) -> None:
 
         # Asset indexes
         "CREATE INDEX IF NOT EXISTS idx_assets_name ON assets(asset_name)",
+        # Assessment indexes
+        "CREATE INDEX IF NOT EXISTS idx_assessments_entity ON assessments(entity_type, entity_id)",
+        "CREATE INDEX IF NOT EXISTS idx_assessments_risk_level ON assessments(risk_level)",
+        "CREATE INDEX IF NOT EXISTS idx_assessments_created ON assessments(assessed_at)",
     ]
 
     for sql in indexes:
         conn.execute(sql)
+
+
+def _create_assessments_table(conn: DatabaseConnection) -> None:
+    """Create assessments table for risk and threat analysis results."""
+    sql = """
+    CREATE TABLE IF NOT EXISTS assessments (
+        assessment_id TEXT PRIMARY KEY,
+        entity_type TEXT NOT NULL,
+        entity_id TEXT NOT NULL,
+        entity_description TEXT NOT NULL,
+        assessment_type TEXT NOT NULL,
+
+        classifications TEXT,
+        primary_classification TEXT,
+        classification_confidence REAL,
+
+        severity TEXT,
+        severity_score REAL NOT NULL,
+
+        confidence_score REAL,
+        exposure_score REAL,
+        asset_criticality_score REAL,
+        risk_score REAL,
+        risk_level TEXT,
+        is_complete BOOLEAN DEFAULT 0,
+        missing_factors TEXT,
+
+        rationale TEXT NOT NULL,
+        supporting_evidence TEXT,
+        assessment_status TEXT DEFAULT 'PROVISIONAL',
+
+        assessed_at TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT,
+        UNIQUE(entity_type, entity_id, assessment_type, assessed_at)
+    )
+    """
+    conn.execute(sql)
