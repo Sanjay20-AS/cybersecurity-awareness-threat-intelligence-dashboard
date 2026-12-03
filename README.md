@@ -173,6 +173,244 @@ from schemas import (
 
 All models include provenance metadata tracking data source and collection context.
 
+## Phase 2: Threat Intelligence Ingestion Pipeline
+
+### Overview
+
+Phase 2 implements a modular, local ingestion pipeline that:
+- Loads synthetic JSON datasets from local files
+- Parses records using existing Pydantic schemas
+- Normalizes indicator data safely (IP, domain, URL, hash, email)
+- Extracts indicators from text fields
+- Validates records against schemas
+- Detects duplicate indicators within batches
+- Produces structured ingestion results
+
+**Key Design Principle:** The pipeline is completely offline and local-first. No external network access, DNS resolution, or HTTP requests are performed.
+
+### Architecture
+
+The ingestion pipeline is organized into focused modules:
+
+```
+ingestion/
+├── __init__.py          # Package exports
+├── loader.py            # Local JSON dataset loading
+├── parser.py            # Record parsing to Pydantic models
+├── normalizer.py        # Safe normalization for indicators
+├── extractor.py         # IOC extraction from text
+├── deduplicator.py      # Duplicate detection
+├── pipeline.py          # Main orchestrator
+└── results.py           # Structured result objects
+```
+
+Each module has a single responsibility and is independently testable.
+
+### Supported Input Datasets
+
+The pipeline ingests from local synthetic datasets in `data/synthetic/`:
+
+| Dataset | Purpose | Records | IOC Types |
+|---------|---------|---------|-----------|
+| `indicators.json` | Indicators of compromise | 8 | IP, Domain, URL, Hash, Email, SenderDomain |
+| `threat_feed.json` | Threat intelligence | 6 | Threat assessments with IOC extraction |
+| `observations.json` | Security observations | 5+ | Event data with potential IOC extraction |
+| `vulnerabilities.json` | CVE records | 5+ | Synthetic CVE data (SYNTH-CVE-*) |
+| `assets.json` | Organizational assets | 5+ | Fictional assets (DEMO-*) |
+
+### Data Normalization
+
+Safe normalization is implemented for each indicator type:
+
+#### IP Addresses
+- Validates IPv4 syntax using Python standard library
+- Returns normalized textual representation
+- **No DNS resolution or network access**
+- Example: `"192.168.001.001"` → `"192.168.1.1"`
+
+#### Domains
+- Trims whitespace
+- Normalizes to lowercase
+- Removes trailing dot (FQDN format)
+- Validates syntax locally without DNS lookup
+- Example: `"Example.Invalid."` → `"example.invalid"`
+
+#### URLs
+- Parses using `urllib.parse`
+- Normalizes scheme and hostname to lowercase
+- Preserves path, query parameters, and fragments
+- Validates required components
+- **Never visits, requests, crawls, or resolves URLs**
+- Example: `"HTTPS://Example.Invalid/path?key=value"` → `"https://example.invalid/path?key=value"`
+
+#### File Hashes
+- Normalizes hexadecimal to lowercase
+- Validates supported formats (MD5, SHA1, SHA256)
+- Validates expected lengths: 32 (MD5), 40 (SHA1), 64 (SHA256)
+- **Does not read or execute files**
+- Example: `"D41D8CD98F00B204E9800998ECF8427E"` → `"d41d8cd98f00b204e9800998ecf8427e"`
+
+#### Email Addresses
+- Trims whitespace
+- Preserves local-part casing
+- Normalizes domain to lowercase
+- Validates syntax locally
+- **Never sends email**
+- Example: `"User@EXAMPLE.Invalid"` → `"User@example.invalid"`
+
+### IOC Extraction
+
+The extractor identifies indicators in text fields using regular expressions and validates candidates:
+
+**Supported extraction types:**
+- IPv4 addresses (with validation)
+- Domain names (with syntax validation)
+- URLs with http/https schemes
+- File hashes (MD5, SHA1, SHA256)
+- Email addresses
+
+**Extraction behavior:**
+- Removes duplicates within a single text field
+- Validates every extracted candidate
+- Preserves evidence references
+- Avoids extracting invalid IP-like strings
+- Uses only reserved and synthetic test domains (`.invalid`)
+
+**Safety rules (enforced):**
+- ✅ No DNS resolution
+- ✅ No HTTP requests
+- ✅ No socket connections
+- ✅ No external scanning
+- ✅ No URL visits
+
+### Duplicate Detection
+
+Batch-level duplicate detection identifies equivalent indicators:
+
+**For indicators:**
+- Compares normalized values
+- Includes indicator type in comparison
+- Identifies case-normalized duplicates (e.g., `malware.invalid` vs `MALWARE.INVALID`)
+- Preserves information about original and duplicate records
+- Returns deduplicated records with duplicate metadata
+
+**For other records:**
+- Detects duplicate IDs
+- Reports ID conflicts separately
+
+**Preserves provenance:** Duplicate information includes source tracking
+
+### Validation
+
+All records are validated using existing Pydantic models:
+- Identifies valid records for acceptance
+- Rejects malformed records with clear error messages
+- Preserves validation error details
+- Validates enum values
+- Validates confidence ranges (0-100)
+- Validates CVSS scores (0.0-10.0)
+- Preserves provenance metadata
+- Does not silently replace invalid values
+
+### Ingestion Results
+
+The pipeline produces structured `IngestionResult` objects containing:
+- Dataset name
+- Total records processed
+- Accepted (valid) record count
+- Rejected (invalid) record count
+- Duplicate record count
+- Extracted indicator count
+- Processing errors
+- Validation error details
+- Processing timestamp
+- Source provenance information
+
+Results include accuracy percentage and human-readable summary:
+
+```python
+result = pipeline.ingest_indicators()
+print(result.summary())
+# Output:
+# Ingestion Results: indicators
+#   Total records: 8
+#   Accepted: 8
+#   Rejected: 0
+#   Duplicates: 0
+#   Accuracy: 100.0%
+#   ...
+```
+
+### Error Handling
+
+The pipeline implements comprehensive error handling:
+- Malformed JSON doesn't crash the application (caught and reported)
+- Invalid records are reported individually
+- File access errors are understandable
+- Unexpected errors are not silently suppressed
+- No sensitive information is logged
+
+### Running Ingestion Tests
+
+```bash
+# Run all Phase 2 ingestion tests
+pytest tests/test_ingestion.py -v
+
+# Run specific test class
+pytest tests/test_ingestion.py::TestNormalizer -v
+
+# Run dataset loader tests
+pytest tests/test_ingestion.py::TestJSONLoader -v
+
+# Run extraction tests
+pytest tests/test_ingestion.py::TestIOCExtractor -v
+
+# Run with coverage
+pytest tests/test_ingestion.py --cov=ingestion --cov-report=html
+```
+
+Expected: 53 Phase 2 tests passing
+
+### Using the Pipeline
+
+```python
+from ingestion.pipeline import IngestionPipeline
+
+# Create pipeline
+pipeline = IngestionPipeline()
+
+# Ingest a single dataset
+result = pipeline.ingest_indicators()
+print(f"Accepted: {result.accepted_records}")
+print(f"Rejected: {result.rejected_records}")
+print(f"Duplicates: {result.duplicate_records}")
+
+# Ingest all datasets
+all_results = pipeline.ingest_all_datasets()
+for dataset_name, result in all_results.items():
+    print(f"{dataset_name}: {result.accuracy_percent:.1f}% valid")
+```
+
+### Limitations (By Design)
+
+The following are not implemented in Phase 2 (later phases):
+- Database persistence
+- Risk scoring
+- Threat correlation
+- MITRE ATT&CK mapping
+- Dashboard UI integration
+- External API integrations
+- Scheduled ingestion
+- Background services
+
+### Key Safety Properties
+
+- ✅ **Local-first:** All data is loaded from local files
+- ✅ **Offline-capable:** Works without network connectivity
+- ✅ **Defensive:** No offensive capabilities
+- ✅ **Modular:** Each component is independently testable
+- ✅ **Reproducible:** Identical input produces identical output
+- ✅ **Transparent:** Clear error messages and logging
 
 
 ## Setup Instructions
