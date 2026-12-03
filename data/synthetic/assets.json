@@ -1,0 +1,92 @@
+[
+  {
+    "id": "asset-001",
+    "asset_name": "DEMO-WEB-01",
+    "asset_type": "web-server",
+    "environment": "production",
+    "criticality": "critical",
+    "description": "Fictional primary web server for demonstration",
+    "owner_team": "Platform Engineering",
+    "tags": ["web", "frontend", "production", "demo"],
+    "created_at": "2024-01-01T00:00:00Z",
+    "provenance": {
+      "source": "asset-inventory",
+      "collected_at": "2024-01-01T00:00:00Z",
+      "feed_name": "Asset Management",
+      "analyst": "admin",
+      "confidence_level": "HIGH"
+    }
+  },
+  {
+    "id": "asset-002",
+    "asset_name": "DEMO-DB-01",
+    "asset_type": "database-server",
+    "environment": "production",
+    "criticality": "critical",
+    "description": "Fictional primary database server",
+    "owner_team": "Database Administration",
+    "tags": ["database", "backend", "production", "demo"],
+    "created_at": "2024-01-01T00:00:00Z",
+    "provenance": {
+      "source": "asset-inventory",
+      "collected_at": "2024-01-01T00:00:00Z",
+      "feed_name": "Asset Management",
+      "analyst": "admin",
+      "confidence_level": "HIGH"
+    }
+  },
+  {
+    "id": "asset-003",
+    "asset_name": "DEMO-WS-01",
+    "asset_type": "workstation",
+    "environment": "production",
+    "criticality": "medium",
+    "description": "Fictional user workstation",
+    "owner_team": "End User Computing",
+    "tags": ["endpoint", "workstation", "demo"],
+    "created_at": "2024-01-01T00:00:00Z",
+    "provenance": {
+      "source": "asset-inventory",
+      "collected_at": "2024-01-01T00:00:00Z",
+      "feed_name": "Asset Management",
+      "analyst": "admin",
+      "confidence_level": "HIGH"
+    }
+  },
+  {
+    "id": "asset-004",
+    "asset_name": "DEMO-FW-01",
+    "asset_type": "firewall",
+    "environment": "production",
+    "criticality": "critical",
+    "description": "Fictional perimeter firewall",
+    "owner_team": "Network Operations",
+    "tags": ["network", "security", "perimeter", "demo"],
+    "created_at": "2024-01-01T00:00:00Z",
+    "provenance": {
+      "source": "asset-inventory",
+      "collected_at": "2024-01-01T00:00:00Z",
+      "feed_name": "Asset Management",
+      "analyst": "admin",
+      "confidence_level": "HIGH"
+    }
+  },
+  {
+    "id": "asset-005",
+    "asset_name": "DEMO-APP-01",
+    "asset_type": "application-server",
+    "environment": "staging",
+    "criticality": "high",
+    "description": "Fictional application server for staging",
+    "owner_team": "Application Development",
+    "tags": ["application", "staging", "demo"],
+    "created_at": "2024-01-01T00:00:00Z",
+    "provenance": {
+      "source": "asset-inventory",
+      "collected_at": "2024-01-01T00:00:00Z",
+      "feed_name": "Asset Management",
+      "analyst": "admin",
+      "confidence_level": "HIGH"
+    }
+  }
+]

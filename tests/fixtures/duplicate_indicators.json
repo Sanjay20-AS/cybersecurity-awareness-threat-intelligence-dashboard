@@ -1,0 +1,80 @@
+[
+  {
+    "id": "dup-ip-001",
+    "indicator_type": "IP_ADDRESS",
+    "value": "192.0.2.1",
+    "description": "Example IP for duplicate testing",
+    "first_observed": "2024-01-10T08:30:00Z",
+    "last_observed": "2024-01-15T14:20:00Z",
+    "source": "source-a",
+    "confidence": 75,
+    "threat_category": "PHISHING",
+    "severity": "MEDIUM",
+    "tags": ["test", "duplicate"],
+    "created_at": "2024-01-10T08:30:00Z",
+    "provenance": {
+      "source": "source-a",
+      "collected_at": "2024-01-10T08:30:00Z",
+      "analyst": "analyst_1"
+    }
+  },
+  {
+    "id": "dup-ip-002",
+    "indicator_type": "IP_ADDRESS",
+    "value": "192.0.2.1",
+    "description": "Duplicate of dup-ip-001 - same IP value",
+    "first_observed": "2024-01-10T09:00:00Z",
+    "last_observed": "2024-01-15T15:00:00Z",
+    "source": "source-b",
+    "confidence": 80,
+    "threat_category": "PHISHING",
+    "severity": "MEDIUM",
+    "tags": ["test", "duplicate"],
+    "created_at": "2024-01-10T09:00:00Z",
+    "provenance": {
+      "source": "source-b",
+      "collected_at": "2024-01-10T09:00:00Z",
+      "analyst": "analyst_2"
+    },
+    "_deduplication_note": "Exact duplicate value - should be identified for consolidation"
+  },
+  {
+    "id": "dup-domain-001",
+    "indicator_type": "DOMAIN",
+    "value": "example.invalid",
+    "description": "Example domain for duplicate testing",
+    "first_observed": "2024-01-11T10:00:00Z",
+    "last_observed": "2024-01-16T12:00:00Z",
+    "source": "feed-a",
+    "confidence": 60,
+    "threat_category": "MALWARE",
+    "severity": "HIGH",
+    "tags": ["test", "duplicate"],
+    "created_at": "2024-01-11T10:00:00Z",
+    "provenance": {
+      "source": "feed-a",
+      "collected_at": "2024-01-11T10:00:00Z",
+      "analyst": "analyst_1"
+    }
+  },
+  {
+    "id": "dup-domain-002",
+    "indicator_type": "DOMAIN",
+    "value": "example.invalid",
+    "description": "Duplicate of dup-domain-001 - same domain value",
+    "first_observed": "2024-01-11T10:30:00Z",
+    "last_observed": "2024-01-16T13:00:00Z",
+    "source": "feed-b",
+    "confidence": 65,
+    "threat_category": "MALWARE",
+    "severity": "HIGH",
+    "tags": ["test", "duplicate"],
+    "created_at": "2024-01-11T10:30:00Z",
+    "provenance": {
+      "source": "feed-b",
+      "collected_at": "2024-01-11T10:30:00Z",
+      "analyst": "analyst_3"
+    },
+    "_deduplication_note": "Exact duplicate value from different source - should be consolidated"
+  }
+]

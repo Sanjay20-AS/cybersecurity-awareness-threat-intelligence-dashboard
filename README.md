@@ -21,6 +21,7 @@ A local, defensive cybersecurity awareness and threat intelligence platform desi
 |-----------|-----------|---------|
 | Language | Python | 3.11+ |
 | UI Framework | Streamlit | 1.28.1 |
+| Data Validation | Pydantic | 2.5.0 |
 | Database | SQLite | 3.x (Phase 2+) |
 | Testing | Pytest | 7.4.3 |
 | Package Management | pip | Standard |
@@ -40,16 +41,35 @@ cybersecurity-awareness-threat-dashboard/
 │   ├── __init__.py
 │   └── settings.py             # Centralized application configuration
 │
+├── schemas/                    # Data models and validation (Phase 1+)
+│   ├── __init__.py
+│   ├── base.py                 # Base models and provenance
+│   ├── enums.py                # Enumerations
+│   ├── indicator.py            # IOC indicators
+│   ├── vulnerability.py        # CVE and vulnerability records
+│   ├── observation.py          # Security observations
+│   ├── threat.py               # Threat assessments
+│   ├── alert.py                # Security alerts
+│   ├── incident.py             # Security incidents
+│   ├── asset.py                # Organizational assets
+│   └── awareness.py            # Awareness questions
+│
 ├── tests/
 │   ├── __init__.py
-│   └── test_app.py             # Phase 0 configuration tests
+│   ├── test_app.py             # Phase 0 configuration tests
+│   └── test_schemas.py         # Phase 1 schema and data validation tests
 │
 ├── data/
 │   ├── synthetic/              # Synthetic/test data
+│   │   ├── indicators.json     # Synthetic IOC indicators
+│   │   ├── vulnerabilities.json # Synthetic CVE records
+│   │   ├── observations.json   # Synthetic security observations
+│   │   ├── assets.json         # Fictional organizational assets
+│   │   └── awareness_questions.json # Security awareness training questions
 │   └── processed/              # Processed data outputs
 │
 ├── database/                   # Database initialization scripts (Phase 2+)
-├── ingestion/                  # Threat feed ingestion (Phase 1)
+├── ingestion/                  # Threat feed ingestion (Phase 1+)
 ├── intelligence/               # Threat intelligence processing (Phase 2+)
 ├── risk_engine/                # Risk scoring and assessment (Phase 3+)
 ├── awareness/                  # Security awareness modules (Phase 4+)
@@ -64,13 +84,96 @@ cybersecurity-awareness-threat-dashboard/
 | Phase | Focus | Status |
 |-------|-------|--------|
 | **Phase 0** | Foundation & Environment | ✅ Complete |
-| **Phase 1** | Threat Feed Ingestion | ⏳ Planned |
+| **Phase 1** | Data Models & Synthetic Datasets | ✅ Complete |
 | **Phase 2** | Intelligence Processing | ⏳ Planned |
 | **Phase 3** | Risk Assessment Engine | ⏳ Planned |
 | **Phase 4** | Security Awareness | ⏳ Planned |
 | **Phase 5** | Executive Reporting | ⏳ Planned |
 | **Phase 6** | Authentication & Access Control | ⏳ Planned |
 | **Phase 7** | Production Deployment | ⏳ Planned |
+
+## Phase 1: Data Models & Synthetic Datasets
+
+### Data Models (Pydantic)
+
+Phase 1 provides comprehensive data models for:
+
+- **Indicators:** IP addresses, domains, URLs, file hashes, emails (IOC indicators)
+- **Vulnerabilities:** CVE records (synthetic test records clearly marked as SYNTH-CVE-*)
+- **Observations:** Individual security events and findings
+- **Threats:** Assessed threat intelligence with analyst status
+- **Alerts:** Security alerts requiring investigation
+- **Incidents:** Confirmed security incidents
+- **Assets:** Fictional organizational assets for demonstration
+- **Awareness Questions:** Security training question library
+
+### Validation Features
+
+All models include:
+- IP address syntax validation
+- Domain validation without DNS resolution
+- URL parsing without network access
+- File hash format validation (MD5, SHA1, SHA256)
+- Email syntax validation
+- Confidence range validation (0-100)
+- CVSS score validation (0.0-10.0)
+- Timestamp validation
+- Enumeration validation
+- Provenance tracking
+- Optional field handling
+
+### Synthetic Datasets
+
+Synthetic datasets located in `data/synthetic/`:
+- `indicators.json` - 8 synthetic IOC records covering all indicator types
+- `vulnerabilities.json` - 5 synthetic vulnerability records with SYNTH-CVE identifiers
+- `observations.json` - 5 security observation records
+- `assets.json` - 5 fictional organizational assets (DEMO-* naming)
+- `awareness_questions.json` - 5 security awareness training questions
+
+### Important Notes
+
+- **All data is synthetic and fictional** for testing and demonstration
+- **CVE-like identifiers** in synthetic records use SYNTH-CVE-* prefix to distinguish from real CVEs
+- **Indicators are data only** - they are NOT automatically assumed to be malicious
+- **Observations are NOT threats** - they require analyst review and correlation
+- **Alerts do NOT automatically become incidents** - investigation is required
+- **No real malicious infrastructure** is referenced in datasets
+- **No real organization names or sensitive details** are used in fictional assets
+- **No external network requests** are made during validation
+
+### Running Tests
+
+```bash
+# Run all Phase 1 schema tests
+pytest tests/test_schemas.py -v
+
+# Run all tests (Phase 0 + Phase 1)
+pytest tests/ -v
+
+# Run specific test class
+pytest tests/test_schemas.py::TestIndicatorValidation -v
+
+# Run with coverage
+pytest tests/test_schemas.py --cov=schemas --cov-report=html
+```
+
+Expected: 36 Phase 1 tests + 6 Phase 0 tests = 42 total tests passing
+
+### Schema Module Structure
+
+```python
+from schemas import (
+    Indicator, Vulnerability, Observation, Threat,
+    Alert, Incident, Asset, AwarenessQuestion,
+    IndicatorType, ThreatCategory, SeverityLevel,
+    # ... other enums
+)
+```
+
+All models include provenance metadata tracking data source and collection context.
+
+
 
 ## Setup Instructions
 

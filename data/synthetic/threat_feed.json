@@ -1,0 +1,128 @@
+[
+  {
+    "id": "threat-001",
+    "threat_name": "Synthetic Phishing Campaign Alpha",
+    "threat_category": "PHISHING",
+    "description": "Coordinated phishing campaign targeting employee email accounts with malicious attachment distribution",
+    "severity": "HIGH",
+    "confidence": 85,
+    "assessment_status": "ANALYST_REVIEWED",
+    "related_indicators": ["ind-email-001", "ind-sender-domain-001", "ind-ip-001"],
+    "evidence_references": ["obs-001", "ind-url-001"],
+    "mitre_mappings": [],
+    "analyst_notes": "Campaign identified through email gateway logs showing consistent sender patterns. All related indicators have been blocked.",
+    "created_at": "2024-01-10T09:00:00Z",
+    "provenance": {
+      "source": "email-gateway-analysis",
+      "collected_at": "2024-01-10T09:00:00Z",
+      "feed_name": "Security Operations Center",
+      "analyst": "analyst_1",
+      "confidence_level": "HIGH"
+    }
+  },
+  {
+    "id": "threat-002",
+    "threat_name": "Synthetic Malware Distribution Network",
+    "threat_category": "MALWARE",
+    "description": "Distributed malware propagation network using multiple C2 infrastructure points and malware distribution domains",
+    "severity": "CRITICAL",
+    "confidence": 92,
+    "assessment_status": "CONFIRMED",
+    "related_indicators": ["ind-domain-001", "ind-hash-001", "ind-ip-002"],
+    "evidence_references": ["obs-002", "obs-003"],
+    "mitre_mappings": [],
+    "analyst_notes": "Network infrastructure confirmed through correlation of network traffic patterns, file hashes, and DNS queries. Cross-referenced with external threat feeds.",
+    "created_at": "2024-01-09T14:30:00Z",
+    "provenance": {
+      "source": "threat-feed-correlation",
+      "collected_at": "2024-01-09T14:30:00Z",
+      "feed_name": "Network Security Analysis",
+      "analyst": "analyst_2",
+      "confidence_level": "VERY_HIGH"
+    }
+  },
+  {
+    "id": "threat-003",
+    "threat_name": "Synthetic Credential Harvesting Campaign Beta",
+    "threat_category": "CREDENTIAL_THREATS",
+    "description": "Targeted credential harvesting attack using fake login portals and phishing emails to compromise user credentials",
+    "severity": "CRITICAL",
+    "confidence": 88,
+    "assessment_status": "ANALYST_REVIEWED",
+    "related_indicators": ["ind-domain-002", "ind-url-001"],
+    "evidence_references": ["obs-001"],
+    "mitre_mappings": [],
+    "analyst_notes": "Infrastructure hosts credential harvesting pages similar to legitimate company portals. Recommend user password reset for exposed accounts.",
+    "created_at": "2024-01-11T11:15:00Z",
+    "provenance": {
+      "source": "credential-analysis",
+      "collected_at": "2024-01-11T11:15:00Z",
+      "feed_name": "Identity and Access Team",
+      "analyst": "analyst_3",
+      "confidence_level": "HIGH"
+    }
+  },
+  {
+    "id": "threat-004",
+    "threat_name": "Synthetic Ransomware Deployment Pattern",
+    "threat_category": "RANSOMWARE",
+    "description": "Ransomware family deployment pattern detected through network communications, command and control signatures, and file behavior analysis",
+    "severity": "CRITICAL",
+    "confidence": 95,
+    "assessment_status": "CONFIRMED",
+    "related_indicators": ["ind-ip-002"],
+    "evidence_references": ["obs-002"],
+    "mitre_mappings": [],
+    "analyst_notes": "C2 server communications confirmed through deep packet inspection. Encryption key exchange observed. High confidence assessment based on multiple detection vectors.",
+    "created_at": "2024-01-09T12:45:00Z",
+    "provenance": {
+      "source": "ids-analysis",
+      "collected_at": "2024-01-09T12:45:00Z",
+      "feed_name": "Intrusion Detection System",
+      "analyst": "analyst_2",
+      "confidence_level": "VERY_HIGH"
+    }
+  },
+  {
+    "id": "threat-005",
+    "threat_name": "Synthetic Web Application Attack Pattern",
+    "threat_category": "WEB_THREATS",
+    "description": "SQL injection and cross-site scripting (XSS) attack patterns detected against company web applications",
+    "severity": "MEDIUM",
+    "confidence": 72,
+    "assessment_status": "SUGGESTED",
+    "related_indicators": ["ind-url-001", "ind-ip-001"],
+    "evidence_references": [],
+    "mitre_mappings": [],
+    "analyst_notes": "Potential web application testing detected. Recommend security review of web application logs and consideration of WAF rule updates. Further investigation needed to confirm intentional attack vs. legitimate security testing.",
+    "created_at": "2024-01-12T10:00:00Z",
+    "provenance": {
+      "source": "waf-logs",
+      "collected_at": "2024-01-12T10:00:00Z",
+      "feed_name": "Web Application Firewall",
+      "analyst": "analyst_1",
+      "confidence_level": "MEDIUM"
+    }
+  },
+  {
+    "id": "threat-006",
+    "threat_name": "Synthetic Data Exfiltration Activity",
+    "threat_category": "DATA_EXPOSURE",
+    "description": "Suspicious outbound data transfer patterns suggesting potential unauthorized data exfiltration",
+    "severity": "HIGH",
+    "confidence": 78,
+    "assessment_status": "ANALYST_REVIEWED",
+    "related_indicators": ["ind-domain-001", "ind-ip-002"],
+    "evidence_references": ["obs-002"],
+    "mitre_mappings": [],
+    "analyst_notes": "Data transfer patterns to unknown external hosts detected during unusual hours. Recommend forensic analysis of affected systems and network traffic capture.",
+    "created_at": "2024-01-13T15:20:00Z",
+    "provenance": {
+      "source": "dlp-system",
+      "collected_at": "2024-01-13T15:20:00Z",
+      "feed_name": "Data Loss Prevention",
+      "analyst": "analyst_3",
+      "confidence_level": "HIGH"
+    }
+  }
+]

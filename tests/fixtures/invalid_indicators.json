@@ -1,0 +1,92 @@
+[
+  {
+    "id": "invalid-ip-001",
+    "indicator_type": "IP_ADDRESS",
+    "value": "192.168.1.256",
+    "description": "Invalid IP - octet out of range",
+    "first_observed": "2024-01-10T08:30:00Z",
+    "last_observed": "2024-01-15T14:20:00Z",
+    "source": "test",
+    "confidence": 50,
+    "provenance": {
+      "source": "test",
+      "collected_at": "2024-01-10T08:30:00Z"
+    },
+    "_validation_error": "Should be rejected: octet value 256 exceeds valid range 0-255"
+  },
+  {
+    "id": "invalid-domain-001",
+    "indicator_type": "DOMAIN",
+    "value": "invalid_domain_no_tld",
+    "description": "Invalid domain - no TLD",
+    "first_observed": "2024-01-10T08:30:00Z",
+    "last_observed": "2024-01-15T14:20:00Z",
+    "source": "test",
+    "confidence": 50,
+    "provenance": {
+      "source": "test",
+      "collected_at": "2024-01-10T08:30:00Z"
+    },
+    "_validation_error": "Should be rejected: missing top-level domain"
+  },
+  {
+    "id": "invalid-url-001",
+    "indicator_type": "URL",
+    "value": "not-a-url-no-scheme",
+    "description": "Invalid URL - missing scheme",
+    "first_observed": "2024-01-10T08:30:00Z",
+    "last_observed": "2024-01-15T14:20:00Z",
+    "source": "test",
+    "confidence": 50,
+    "provenance": {
+      "source": "test",
+      "collected_at": "2024-01-10T08:30:00Z"
+    },
+    "_validation_error": "Should be rejected: URL must start with http:// or https://"
+  },
+  {
+    "id": "invalid-hash-001",
+    "indicator_type": "FILE_HASH",
+    "value": "not_a_valid_hash_format",
+    "description": "Invalid hash - wrong format",
+    "first_observed": "2024-01-10T08:30:00Z",
+    "last_observed": "2024-01-15T14:20:00Z",
+    "source": "test",
+    "confidence": 50,
+    "provenance": {
+      "source": "test",
+      "collected_at": "2024-01-10T08:30:00Z"
+    },
+    "_validation_error": "Should be rejected: hash format not recognized (must be MD5, SHA1, or SHA256)"
+  },
+  {
+    "id": "invalid-email-001",
+    "indicator_type": "EMAIL",
+    "value": "invalid-email-no-domain",
+    "description": "Invalid email - missing domain",
+    "first_observed": "2024-01-10T08:30:00Z",
+    "last_observed": "2024-01-15T14:20:00Z",
+    "source": "test",
+    "confidence": 50,
+    "provenance": {
+      "source": "test",
+      "collected_at": "2024-01-10T08:30:00Z"
+    },
+    "_validation_error": "Should be rejected: invalid email format"
+  },
+  {
+    "id": "invalid-confidence-001",
+    "indicator_type": "IP_ADDRESS",
+    "value": "192.168.1.1",
+    "description": "Invalid confidence - exceeds 100",
+    "first_observed": "2024-01-10T08:30:00Z",
+    "last_observed": "2024-01-15T14:20:00Z",
+    "source": "test",
+    "confidence": 150,
+    "provenance": {
+      "source": "test",
+      "collected_at": "2024-01-10T08:30:00Z"
+    },
+    "_validation_error": "Should be rejected: confidence must be 0-100"
+  }
+]

@@ -1,0 +1,170 @@
+[
+  {
+    "id": "aware-q-001",
+    "question_text": "What is a common sign of a phishing email?",
+    "category": "PHISHING",
+    "difficulty": "BEGINNER",
+    "answer_choices": [
+      {
+        "id": "choice-001",
+        "text": "Urgent requests for personal information or passwords",
+        "is_correct": true,
+        "created_at": "2024-01-01T00:00:00Z",
+        "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}
+      },
+      {
+        "id": "choice-002",
+        "text": "Professional formatting and correct spelling",
+        "is_correct": false,
+        "created_at": "2024-01-01T00:00:00Z",
+        "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}
+      },
+      {
+        "id": "choice-003",
+        "text": "Emails from known business partners only",
+        "is_correct": false,
+        "created_at": "2024-01-01T00:00:00Z",
+        "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}
+      }
+    ],
+    "explanation": "Phishing emails commonly request immediate action and sensitive information. They often create urgency to bypass careful consideration.",
+    "educational_reference": "NIST Cybersecurity Awareness Training",
+    "created_at": "2024-01-01T00:00:00Z",
+    "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}
+  },
+  {
+    "id": "aware-q-002",
+    "question_text": "What should you do if you receive a suspicious email attachment?",
+    "category": "PHISHING",
+    "difficulty": "BEGINNER",
+    "answer_choices": [
+      {"id": "choice-004", "text": "Open the attachment to see what it contains", "is_correct": false, "created_at": "2024-01-01T00:00:00Z", "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}},
+      {"id": "choice-005", "text": "Report it to IT security and do not open it", "is_correct": true, "created_at": "2024-01-01T00:00:00Z", "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}},
+      {"id": "choice-006", "text": "Delete it without scanning", "is_correct": false, "created_at": "2024-01-01T00:00:00Z", "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}}
+    ],
+    "explanation": "Suspicious attachments may contain malware. Always report them to IT security and avoid opening them.",
+    "educational_reference": "Email Security Best Practices",
+    "created_at": "2024-01-01T00:00:00Z",
+    "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}
+  },
+  {
+    "id": "aware-q-003",
+    "question_text": "What is a strong password?",
+    "category": "PASSWORD_SECURITY",
+    "difficulty": "BEGINNER",
+    "answer_choices": [
+      {"id": "choice-007", "text": "Contains 12+ characters with mix of upper, lower, numbers and symbols", "is_correct": true, "created_at": "2024-01-01T00:00:00Z", "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}},
+      {"id": "choice-008", "text": "Your name and birth year", "is_correct": false, "created_at": "2024-01-01T00:00:00Z", "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}},
+      {"id": "choice-009", "text": "Any 6-character combination", "is_correct": false, "created_at": "2024-01-01T00:00:00Z", "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}}
+    ],
+    "explanation": "Strong passwords are long and complex, making them difficult to guess or crack through brute force attacks.",
+    "educational_reference": "Password Security Guidelines",
+    "created_at": "2024-01-01T00:00:00Z",
+    "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}
+  },
+  {
+    "id": "aware-q-004",
+    "question_text": "What is two-factor authentication (2FA)?",
+    "category": "AUTHENTICATION",
+    "difficulty": "INTERMEDIATE",
+    "answer_choices": [
+      {"id": "choice-010", "text": "Using two passwords for one account", "is_correct": false, "created_at": "2024-01-01T00:00:00Z", "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}},
+      {"id": "choice-011", "text": "Verifying your identity with two independent methods", "is_correct": true, "created_at": "2024-01-01T00:00:00Z", "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}},
+      {"id": "choice-012", "text": "Logging in twice per day", "is_correct": false, "created_at": "2024-01-01T00:00:00Z", "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}}
+    ],
+    "explanation": "2FA requires two different authentication methods (e.g., password + mobile verification) making accounts more secure even if passwords are compromised.",
+    "educational_reference": "Authentication Security Best Practices",
+    "created_at": "2024-01-01T00:00:00Z",
+    "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}
+  },
+  {
+    "id": "aware-q-005",
+    "question_text": "What should you do with confidential information?",
+    "category": "DATA_PROTECTION",
+    "difficulty": "BEGINNER",
+    "answer_choices": [
+      {"id": "choice-013", "text": "Share it only with authorized personnel who need it", "is_correct": true, "created_at": "2024-01-01T00:00:00Z", "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}},
+      {"id": "choice-014", "text": "Post it on social media for visibility", "is_correct": false, "created_at": "2024-01-01T00:00:00Z", "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}},
+      {"id": "choice-015", "text": "Store it in unencrypted emails", "is_correct": false, "created_at": "2024-01-01T00:00:00Z", "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}}
+    ],
+    "explanation": "Confidential information should follow the principle of least privilege - only shared with those who need it for their role.",
+    "educational_reference": "Data Protection Policy",
+    "created_at": "2024-01-01T00:00:00Z",
+    "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}
+  },
+  {
+    "id": "aware-q-006",
+    "question_text": "What is social engineering?",
+    "category": "SOCIAL_ENGINEERING",
+    "difficulty": "INTERMEDIATE",
+    "answer_choices": [
+      {"id": "choice-016", "text": "Manipulating people into divulging confidential information", "is_correct": true, "created_at": "2024-01-01T00:00:00Z", "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}},
+      {"id": "choice-017", "text": "Using social media platforms", "is_correct": false, "created_at": "2024-01-01T00:00:00Z", "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}},
+      {"id": "choice-018", "text": "Following company social events", "is_correct": false, "created_at": "2024-01-01T00:00:00Z", "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}}
+    ],
+    "explanation": "Social engineering is an attack technique that exploits human psychology rather than technical vulnerabilities to trick people into revealing sensitive information.",
+    "educational_reference": "Social Engineering Attack Vectors",
+    "created_at": "2024-01-01T00:00:00Z",
+    "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}
+  },
+  {
+    "id": "aware-q-007",
+    "question_text": "How should you handle a lost USB device containing work files?",
+    "category": "DEVICE_SECURITY",
+    "difficulty": "BEGINNER",
+    "answer_choices": [
+      {"id": "choice-019", "text": "Report it to IT security immediately", "is_correct": true, "created_at": "2024-01-01T00:00:00Z", "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}},
+      {"id": "choice-020", "text": "Try to find it on your own", "is_correct": false, "created_at": "2024-01-01T00:00:00Z", "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}},
+      {"id": "choice-021", "text": "Replace the files and don't mention it", "is_correct": false, "created_at": "2024-01-01T00:00:00Z", "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}}
+    ],
+    "explanation": "Lost devices containing work data should be reported immediately to IT security so they can assess potential data exposure and take protective measures.",
+    "educational_reference": "Device Security and Data Loss Prevention",
+    "created_at": "2024-01-01T00:00:00Z",
+    "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}
+  },
+  {
+    "id": "aware-q-008",
+    "question_text": "When should you use the company VPN?",
+    "category": "NETWORK_SECURITY",
+    "difficulty": "INTERMEDIATE",
+    "answer_choices": [
+      {"id": "choice-022", "text": "Only when at the office", "is_correct": false, "created_at": "2024-01-01T00:00:00Z", "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}},
+      {"id": "choice-023", "text": "Whenever accessing company resources from outside the office", "is_correct": true, "created_at": "2024-01-01T00:00:00Z", "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}},
+      {"id": "choice-024", "text": "Never - it slows down your connection", "is_correct": false, "created_at": "2024-01-01T00:00:00Z", "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}}
+    ],
+    "explanation": "VPNs encrypt your connection and protect company data when using public or untrusted networks. Using VPN when remote prevents unauthorized access to sensitive information.",
+    "educational_reference": "Remote Work Security Best Practices",
+    "created_at": "2024-01-01T00:00:00Z",
+    "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}
+  },
+  {
+    "id": "aware-q-009",
+    "question_text": "What should you do if you notice suspicious activity on your work account?",
+    "category": "INCIDENT_REPORTING",
+    "difficulty": "BEGINNER",
+    "answer_choices": [
+      {"id": "choice-025", "text": "Change your password and monitor for further activity", "is_correct": false, "created_at": "2024-01-01T00:00:00Z", "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}},
+      {"id": "choice-026", "text": "Report it immediately to IT security", "is_correct": true, "created_at": "2024-01-01T00:00:00Z", "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}},
+      {"id": "choice-027", "text": "Delete the account and create a new one", "is_correct": false, "created_at": "2024-01-01T00:00:00Z", "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}}
+    ],
+    "explanation": "Suspicious account activity should be reported to IT security immediately so they can investigate and take appropriate protective measures before an incident escalates.",
+    "educational_reference": "Incident Reporting Procedures",
+    "created_at": "2024-01-01T00:00:00Z",
+    "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}
+  },
+  {
+    "id": "aware-q-010",
+    "question_text": "What is compliance and why is it important?",
+    "category": "COMPLIANCE",
+    "difficulty": "ADVANCED",
+    "answer_choices": [
+      {"id": "choice-028", "text": "Following established rules and regulatory requirements to protect the organization", "is_correct": true, "created_at": "2024-01-01T00:00:00Z", "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}},
+      {"id": "choice-029", "text": "A list of tasks to complete before leaving for the day", "is_correct": false, "created_at": "2024-01-01T00:00:00Z", "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}},
+      {"id": "choice-030", "text": "An optional policy that companies follow if they want to", "is_correct": false, "created_at": "2024-01-01T00:00:00Z", "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}}
+    ],
+    "explanation": "Compliance ensures the organization follows laws and regulations. Non-compliance can result in legal penalties, financial losses, and reputational damage.",
+    "educational_reference": "Compliance and Regulatory Requirements",
+    "created_at": "2024-01-01T00:00:00Z",
+    "provenance": {"source": "awareness-module", "collected_at": "2024-01-01T00:00:00Z", "feed_name": "Awareness Training", "analyst": "trainer_1", "confidence_level": "HIGH"}
+  }
+]

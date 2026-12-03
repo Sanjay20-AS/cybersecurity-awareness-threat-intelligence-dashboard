@@ -1,0 +1,87 @@
+[
+  {
+    "id": "obs-001",
+    "timestamp": "2024-01-10T08:45:00Z",
+    "observation_type": "EMAIL_MESSAGE",
+    "related_indicator_ids": ["ind-email-001", "ind-sender-domain-001"],
+    "source": "email-gateway",
+    "description": "Suspicious email detected with phishing indicators",
+    "evidence_reference": "email-msg-12345",
+    "created_at": "2024-01-10T08:45:00Z",
+    "provenance": {
+      "source": "email-gateway",
+      "collected_at": "2024-01-10T08:45:00Z",
+      "feed_name": "Email Detection",
+      "analyst": "analyst_1",
+      "confidence_level": "HIGH"
+    }
+  },
+  {
+    "id": "obs-002",
+    "timestamp": "2024-01-09T12:30:00Z",
+    "observation_type": "NETWORK_TRAFFIC",
+    "related_indicator_ids": ["ind-ip-002"],
+    "source": "network-ids",
+    "description": "Outbound connection to known C2 server detected",
+    "evidence_reference": "flow-trace-67890",
+    "created_at": "2024-01-09T12:30:00Z",
+    "provenance": {
+      "source": "network-ids",
+      "collected_at": "2024-01-09T12:30:00Z",
+      "feed_name": "Network Detection",
+      "analyst": "analyst_2",
+      "confidence_level": "VERY_HIGH"
+    }
+  },
+  {
+    "id": "obs-003",
+    "timestamp": "2024-01-08T14:15:00Z",
+    "observation_type": "FILE_ACTIVITY",
+    "related_indicator_ids": ["ind-hash-001"],
+    "source": "endpoint-detection",
+    "description": "Suspicious file execution detected on endpoint",
+    "evidence_reference": "process-trace-54321",
+    "created_at": "2024-01-08T14:15:00Z",
+    "provenance": {
+      "source": "endpoint-detection",
+      "collected_at": "2024-01-08T14:15:00Z",
+      "feed_name": "EDR System",
+      "analyst": "analyst_3",
+      "confidence_level": "HIGH"
+    }
+  },
+  {
+    "id": "obs-004",
+    "timestamp": "2024-01-12T10:00:00Z",
+    "observation_type": "WEB_ACTIVITY",
+    "related_indicator_ids": ["ind-url-001"],
+    "source": "web-proxy",
+    "description": "User accessed suspicious URL",
+    "evidence_reference": "proxy-log-98765",
+    "created_at": "2024-01-12T10:00:00Z",
+    "provenance": {
+      "source": "web-proxy",
+      "collected_at": "2024-01-12T10:00:00Z",
+      "feed_name": "Proxy Logs",
+      "analyst": "analyst_1",
+      "confidence_level": "MEDIUM"
+    }
+  },
+  {
+    "id": "obs-005",
+    "timestamp": "2024-01-14T16:20:00Z",
+    "observation_type": "AUTHENTICATION",
+    "related_indicator_ids": [],
+    "source": "identity-provider",
+    "description": "Multiple failed authentication attempts from same IP",
+    "evidence_reference": "auth-event-11111",
+    "created_at": "2024-01-14T16:20:00Z",
+    "provenance": {
+      "source": "identity-provider",
+      "collected_at": "2024-01-14T16:20:00Z",
+      "feed_name": "Identity & Access",
+      "analyst": "analyst_2",
+      "confidence_level": "MEDIUM"
+    }
+  }
+]

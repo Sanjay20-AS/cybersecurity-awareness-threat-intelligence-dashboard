@@ -1,0 +1,170 @@
+[
+  {
+    "id": "ind-ip-001",
+    "indicator_type": "IP_ADDRESS",
+    "value": "198.51.100.25",
+    "description": "Suspicious IP from phishing campaign",
+    "first_observed": "2024-01-10T08:30:00Z",
+    "last_observed": "2024-01-15T14:20:00Z",
+    "source": "email-gateway",
+    "confidence": 85,
+    "threat_category": "PHISHING",
+    "severity": "HIGH",
+    "tags": ["phishing", "email", "suspicious"],
+    "created_at": "2024-01-10T08:30:00Z",
+    "provenance": {
+      "source": "email-gateway",
+      "collected_at": "2024-01-10T08:30:00Z",
+      "feed_name": "Email Security Incidents",
+      "analyst": "analyst_1",
+      "confidence_level": "HIGH"
+    }
+  },
+  {
+    "id": "ind-domain-001",
+    "indicator_type": "DOMAIN",
+    "value": "malware-distribution.invalid",
+    "description": "Known malware distribution domain",
+    "first_observed": "2024-01-05T10:00:00Z",
+    "last_observed": "2024-01-20T15:30:00Z",
+    "source": "dns-logs",
+    "confidence": 92,
+    "threat_category": "MALWARE",
+    "severity": "CRITICAL",
+    "tags": ["malware", "c2", "distribution"],
+    "created_at": "2024-01-05T10:00:00Z",
+    "provenance": {
+      "source": "dns-logs",
+      "collected_at": "2024-01-05T10:00:00Z",
+      "feed_name": "Network Detection",
+      "analyst": "analyst_2",
+      "confidence_level": "VERY_HIGH"
+    }
+  },
+  {
+    "id": "ind-url-001",
+    "indicator_type": "URL",
+    "value": "https://example.invalid/security-awareness/phishing-awareness.html",
+    "description": "URL associated with phishing kit",
+    "first_observed": "2024-01-12T09:15:00Z",
+    "last_observed": "2024-01-18T11:45:00Z",
+    "source": "web-proxy-logs",
+    "confidence": 78,
+    "threat_category": "PHISHING",
+    "severity": "HIGH",
+    "tags": ["phishing", "url", "kit"],
+    "created_at": "2024-01-12T09:15:00Z",
+    "provenance": {
+      "source": "web-proxy-logs",
+      "collected_at": "2024-01-12T09:15:00Z",
+      "feed_name": "Network Proxy Logs",
+      "analyst": "analyst_1",
+      "confidence_level": "MEDIUM"
+    }
+  },
+  {
+    "id": "ind-hash-001",
+    "indicator_type": "FILE_HASH",
+    "value": "d41d8cd98f00b204e9800998ecf8427e",
+    "description": "MD5 hash of suspicious executable",
+    "first_observed": "2024-01-08T13:20:00Z",
+    "last_observed": "2024-01-19T16:00:00Z",
+    "source": "endpoint-detection",
+    "confidence": 88,
+    "threat_category": "MALWARE",
+    "severity": "HIGH",
+    "tags": ["malware", "executable", "hash"],
+    "created_at": "2024-01-08T13:20:00Z",
+    "provenance": {
+      "source": "endpoint-detection",
+      "collected_at": "2024-01-08T13:20:00Z",
+      "feed_name": "EDR Telemetry",
+      "analyst": "analyst_3",
+      "confidence_level": "HIGH"
+    }
+  },
+  {
+    "id": "ind-email-001",
+    "indicator_type": "EMAIL",
+    "value": "attacker@phishing-domain.invalid",
+    "description": "Email address used in spear phishing campaign",
+    "first_observed": "2024-01-14T07:30:00Z",
+    "last_observed": "2024-01-20T12:15:00Z",
+    "source": "email-logs",
+    "confidence": 75,
+    "threat_category": "PHISHING",
+    "severity": "MEDIUM",
+    "tags": ["phishing", "email", "spear-phishing"],
+    "created_at": "2024-01-14T07:30:00Z",
+    "provenance": {
+      "source": "email-logs",
+      "collected_at": "2024-01-14T07:30:00Z",
+      "feed_name": "Email Security",
+      "analyst": "analyst_1",
+      "confidence_level": "MEDIUM"
+    }
+  },
+  {
+    "id": "ind-sender-domain-001",
+    "indicator_type": "SENDER_DOMAIN",
+    "value": "legitimate-looking-domain.invalid",
+    "description": "Spoofed sender domain in phishing emails",
+    "first_observed": "2024-01-16T06:00:00Z",
+    "last_observed": "2024-01-20T14:30:00Z",
+    "source": "email-gateway",
+    "confidence": 82,
+    "threat_category": "PHISHING",
+    "severity": "HIGH",
+    "tags": ["phishing", "spoofing", "domain-spoofing"],
+    "created_at": "2024-01-16T06:00:00Z",
+    "provenance": {
+      "source": "email-gateway",
+      "collected_at": "2024-01-16T06:00:00Z",
+      "feed_name": "Email Gateway Logs",
+      "analyst": "analyst_2",
+      "confidence_level": "HIGH"
+    }
+  },
+  {
+    "id": "ind-domain-002",
+    "indicator_type": "DOMAIN",
+    "value": "credential-harvesting.invalid",
+    "description": "Domain hosting credential harvesting page",
+    "first_observed": "2024-01-11T10:30:00Z",
+    "last_observed": "2024-01-20T13:00:00Z",
+    "source": "threat-feed",
+    "confidence": 90,
+    "threat_category": "CREDENTIAL_THREATS",
+    "severity": "CRITICAL",
+    "tags": ["credential-theft", "harvesting"],
+    "created_at": "2024-01-11T10:30:00Z",
+    "provenance": {
+      "source": "threat-feed",
+      "collected_at": "2024-01-11T10:30:00Z",
+      "feed_name": "External Threat Feed",
+      "analyst": "analyst_3",
+      "confidence_level": "VERY_HIGH"
+    }
+  },
+  {
+    "id": "ind-ip-002",
+    "indicator_type": "IP_ADDRESS",
+    "value": "203.0.113.42",
+    "description": "C2 server for ransomware family",
+    "first_observed": "2024-01-09T12:00:00Z",
+    "last_observed": "2024-01-20T10:15:00Z",
+    "source": "network-detection",
+    "confidence": 95,
+    "threat_category": "RANSOMWARE",
+    "severity": "CRITICAL",
+    "tags": ["ransomware", "c2", "command-control"],
+    "created_at": "2024-01-09T12:00:00Z",
+    "provenance": {
+      "source": "network-detection",
+      "collected_at": "2024-01-09T12:00:00Z",
+      "feed_name": "Network Telemetry",
+      "analyst": "analyst_2",
+      "confidence_level": "VERY_HIGH"
+    }
+  }
+]

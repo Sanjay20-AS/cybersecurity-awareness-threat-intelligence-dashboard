@@ -1,0 +1,102 @@
+[
+  {
+    "id": "vuln-001",
+    "cve_id": "SYNTH-CVE-0001",
+    "title": "Synthetic Critical Vulnerability in Web Framework",
+    "description": "This is a SYNTHETIC test record. Remote Code Execution vulnerability in fictional web framework version 2.1.0 allowing unauthenticated attackers to execute arbitrary code.",
+    "cvss_score": 9.8,
+    "severity": "CRITICAL",
+    "affected_product": "WebFramework 2.1.0",
+    "reference_source": "SYNTHETIC_DATABASE",
+    "published_date": "2024-01-10T00:00:00Z",
+    "is_synthetic": true,
+    "created_at": "2024-01-10T00:00:00Z",
+    "provenance": {
+      "source": "synthetic-database",
+      "collected_at": "2024-01-10T00:00:00Z",
+      "feed_name": "Synthetic Vulnerability Feed",
+      "analyst": "test",
+      "confidence_level": "INFORMATIONAL"
+    }
+  },
+  {
+    "id": "vuln-002",
+    "cve_id": "SYNTH-CVE-0002",
+    "title": "Synthetic Medium Severity SQL Injection",
+    "description": "This is a SYNTHETIC test record. SQL injection vulnerability in fictional ORM library version 1.5.3 allowing authenticated users to bypass authorization.",
+    "cvss_score": 6.5,
+    "severity": "MEDIUM",
+    "affected_product": "FictionalORM 1.5.3",
+    "reference_source": "SYNTHETIC_DATABASE",
+    "published_date": "2024-01-12T00:00:00Z",
+    "is_synthetic": true,
+    "created_at": "2024-01-12T00:00:00Z",
+    "provenance": {
+      "source": "synthetic-database",
+      "collected_at": "2024-01-12T00:00:00Z",
+      "feed_name": "Synthetic Vulnerability Feed",
+      "analyst": "test",
+      "confidence_level": "INFORMATIONAL"
+    }
+  },
+  {
+    "id": "vuln-003",
+    "cve_id": "SYNTH-CVE-0003",
+    "title": "Synthetic Information Disclosure in API Gateway",
+    "description": "This is a SYNTHETIC test record. Information disclosure vulnerability in fictional API gateway allowing unauthenticated access to sensitive endpoints.",
+    "cvss_score": 5.3,
+    "severity": "MEDIUM",
+    "affected_product": "APIGateway Pro 3.2.1",
+    "reference_source": "SYNTHETIC_DATABASE",
+    "published_date": "2024-01-08T00:00:00Z",
+    "is_synthetic": true,
+    "created_at": "2024-01-08T00:00:00Z",
+    "provenance": {
+      "source": "synthetic-database",
+      "collected_at": "2024-01-08T00:00:00Z",
+      "feed_name": "Synthetic Vulnerability Feed",
+      "analyst": "test",
+      "confidence_level": "INFORMATIONAL"
+    }
+  },
+  {
+    "id": "vuln-004",
+    "cve_id": "SYNTH-CVE-0004",
+    "title": "Synthetic Denial of Service in Load Balancer",
+    "description": "This is a SYNTHETIC test record. Denial of service vulnerability in fictional load balancer through resource exhaustion.",
+    "cvss_score": 7.5,
+    "severity": "HIGH",
+    "affected_product": "LoadBalancer Enterprise 2.0.5",
+    "reference_source": "SYNTHETIC_DATABASE",
+    "published_date": "2024-01-15T00:00:00Z",
+    "is_synthetic": true,
+    "created_at": "2024-01-15T00:00:00Z",
+    "provenance": {
+      "source": "synthetic-database",
+      "collected_at": "2024-01-15T00:00:00Z",
+      "feed_name": "Synthetic Vulnerability Feed",
+      "analyst": "test",
+      "confidence_level": "INFORMATIONAL"
+    }
+  },
+  {
+    "id": "vuln-005",
+    "cve_id": "SYNTH-CVE-0005",
+    "title": "Synthetic Low Severity Configuration Issue",
+    "description": "This is a SYNTHETIC test record. Weak default configuration in fictional security appliance allowing unnecessary service exposure.",
+    "cvss_score": 3.1,
+    "severity": "LOW",
+    "affected_product": "SecurityAppliance Base 1.0.0",
+    "reference_source": "SYNTHETIC_DATABASE",
+    "published_date": "2024-01-18T00:00:00Z",
+    "is_synthetic": true,
+    "created_at": "2024-01-18T00:00:00Z",
+    "provenance": {
+      "source": "synthetic-database",
+      "collected_at": "2024-01-18T00:00:00Z",
+      "feed_name": "Synthetic Vulnerability Feed",
+      "analyst": "test",
+      "confidence_level": "INFORMATIONAL"
+    }
+  }
+]
